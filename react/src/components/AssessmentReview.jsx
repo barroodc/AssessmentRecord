@@ -17,6 +17,34 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
 
     const [trackValidationError, setTrackValidationError] = useState("");
 
+    const [gapDrafts, setGapDrafts] = useState({});
+
+    const emptyGapDraft = {
+        title: "",
+        description: "",
+        requestedEvidence: ""
+    }
+
+    const activeGapDraft = gapDrafts[activeGapQuestionId] ?? emptyGapDraft;
+
+    function handleUpdateGapDraft(field, value) {
+        setGapDrafts(previousDrafts => ({
+            ...previousDrafts,
+
+            [activeGapQuestionId]: {
+                ...previousDrafts[activeGapQuestionId],
+                [field]:value
+            }
+        }));
+    }
+
+    function clearGapDraft(questionId) {
+        setGapDrafts(previousDrafts => {
+            const updatedDrafts = {...previousDrafts};
+            delete updatedDrafts[questionId];
+            return updatedDrafts;
+        })
+    }
 
     function handleCreateGap() {
 
@@ -25,7 +53,7 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
         }
 
 
-        if (gapTitle.trim() === "" || gapDescription.trim() === "" || requestedEvidence.trim() === "") {
+        if (activeGapDraft.title.trim() === "" || activeGapDraft.description.trim() === "" || activeGapDraft.requestedEvidence.trim() === "") {
             setTrackValidationError("Please complete all required fields")
             return;
         }
@@ -34,9 +62,9 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
         const newGap = {
            id: crypto.randomUUID(),
             reviewQuestionId: activeGapQuestionId,
-            title: gapTitle,
-            description: gapDescription,
-            requestedEvidence: requestedEvidence,
+            title: activeGapDraft.title.trim(),
+            description: activeGapDraft.description.trim(),
+            requestedEvidence: activeGapDraft.requestedEvidence.trim(),
             status: "open",
             responses: []
         }
@@ -46,11 +74,18 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
             newGap
         ]);
 
-        setActiveGapQuestionId(null)
-        setGapTitle("")
-        setGapDescription("")
-        setRequestedEvidence("")
-        setTrackValidationError("")
+        setGapDrafts(previousDrafts => ({
+            ...previousDrafts,
+            [activeGapQuestionId]: {
+                title: newGap.title,
+                description: newGap.description,
+                requestedEvidence: newGap.requestedEvidence
+            }
+        }))
+
+        clearGapDraft(activeGapQuestionId);
+        setActiveGapQuestionId(null);
+        setTrackValidationError("");
         console.log(newGap);
     }
 
@@ -124,7 +159,7 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
                                 </div>
 
                                 <div className="create-evidence-btn-container">
-                                    <button type="button" className="create-evidence-gap-btn" disabled={isReviewComplete} onClick={() => {setActiveGapQuestionId(reviewItems.id); setGapTitle(""); setGapDescription(""); setRequestedEvidence(""); setTrackValidationError("");} }>+ Create evidence gap</button>
+                                    <button type="button" className="create-evidence-gap-btn" disabled={isReviewComplete} onClick={() => {setActiveGapQuestionId(reviewItems.id); setTrackValidationError("")} }>+ Create evidence gap</button>
                                 </div>
 
                                 {activeGapQuestionId === reviewItems.id && isReviewComplete === false && (
@@ -151,9 +186,9 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
                                             <input
                                                 id="evidence-gap-title"
                                                 className="create-gap-input"
-                                                value={gapTitle}
+                                                value={activeGapDraft.title}
                                                 placeholder="e.g. First-use notice timing not demonstrated"
-                                                onChange={(event) => setGapTitle(event.target.value)}
+                                                onChange={(event) => handleUpdateGapDraft("title", event.target.value)}
                                             />
 
                                         </div>
@@ -163,9 +198,9 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
                                             <textarea
                                                 id="evidence-gap-description"
                                                 className="create-gap-textarea description-textarea"
-                                                value={gapDescription}
+                                                value={activeGapDraft.description}
                                                 placeholder="Explain what the submitted evidence does not establish..."
-                                                onChange={(event) => setGapDescription(event.target.value)}
+                                                onChange={(event) => handleUpdateGapDraft("description", event.target.value)}
                                             />
                                         </div>
 
@@ -174,9 +209,9 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
                                             <textarea
                                                 id="requested-evidence"
                                                 className="create-gap-textarea requested-textarea"
-                                                value={requestedEvidence}
+                                                value={activeGapDraft.requestedEvidence}
                                                 placeholder="Describe the additional screenshots, recordings, or code needed..."
-                                                onChange={(event) => setRequestedEvidence(event.target.value)}
+                                                onChange={(event) => handleUpdateGapDraft("requestedEvidence", event.target.value)}
                                             />
                                         </div>
 
@@ -185,13 +220,12 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
                                                 type="button"
                                                 className="gap-action-btn btn-cancel"
                                                 onClick={() => {
+                                                    clearGapDraft(reviewItems.id);
                                                     setActiveGapQuestionId(null);
-                                                    setGapTitle("");
-                                                    setGapDescription("");
-                                                    setRequestedEvidence("");
                                                     setTrackValidationError("");
                                                 }}>Cancel
                                             </button>
+
                                             <button
                                                 type="button"
                                                 className="gap-action-btn btn-submit"
