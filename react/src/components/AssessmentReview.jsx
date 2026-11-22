@@ -9,12 +9,6 @@ export default function AssessmentReview({record, setCreatedGaps, answers, setAn
 
     const [activeGapQuestionId, setActiveGapQuestionId] = useState(null);
 
-    const [gapTitle, setGapTitle] = useState("");
-
-    const [gapDescription, setGapDescription] = useState("");
-
-    const [requestedEvidence, setRequestedEvidence] = useState("");
-
     const [trackValidationError, setTrackValidationError] = useState("");
 
     const [gapDrafts, setGapDrafts] = useState({});
