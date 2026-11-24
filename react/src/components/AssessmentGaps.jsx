@@ -107,23 +107,28 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
     const completedActionItems = createdActionItems.filter((actionItem) => actionItem.status === "completed");
 
     return (
-        <section>
-            <h3>Gaps & Actions</h3>
+        <section className="evidence-gap-landing-page">
             <button type="button" onClick={() => setActiveGapsTab("gaps")}>Evidence Gaps</button>
             <button type="button" onClick={() => setActiveGapsTab("actions")}>Action Items</button>
+            <h3>EVIDENCE GAPS</h3>
             {createdGaps.length > 0 && activeGapsTab === "gaps" ? createdGaps.map(gapsMade => (
-                <article key={gapsMade.id}>
-                    <button type="button" onClick={() => expandedGapId === gapsMade.id ? setExpandedGapId(null) : setExpandedGapId(gapsMade.id)}>
+                <article key={gapsMade.id} className="gap-created-card">
+                    <button type="button" className="hide-and-more-details-btn" onClick={() => expandedGapId === gapsMade.id ? setExpandedGapId(null) : setExpandedGapId(gapsMade.id)}>
                         {expandedGapId === gapsMade.id ? "Hide" : "Details"}
                     </button>
 
-                    <p>{gapsMade.reviewQuestionId}</p>
-                    <span>{gapsMade.status}</span>
+                    <div className="gap-id-and-status">
+                        <p>{gapsMade.reviewQuestionId}</p>
+                        {/*Will eventually add more badge options here*/}
+                        <div className="gap-badge-status">
+                            <span className={gapsMade.status === "open" ? "gap-badge-open" : "gap-badge-resolved"}>{gapsMade.status}</span>
+                        </div>
+                    </div>
                     <h4>{gapsMade.title}</h4>
-
-
+                    <hr></hr>
                     {expandedGapId === gapsMade.id && (
                         <div>
+                            <h4>Description</h4>
                             <p>{gapsMade.description}</p>
                             <p>{gapsMade.requestedEvidence}</p>
 

@@ -1,13 +1,67 @@
 
+.evidence-gap-landing-page {
+    background-color: #FFFFFF;
+}
+
+.hide-and-more-details-btn {
+    background: none;
+    border: none;
+    float: right;
+    cursor: pointer;
+    color: #247c79;
+}
+
+.gap-id-and-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.gap-badge-status {
+    align-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1;
+}
+
+.gap-badge-open,
+.gap-badge-resolved {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border-radius: 9999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.gap-badge-open {
+    color: oklch(0.55 0.19 25);
+    background-color: oklch(0.95 0.035 17.6);
+}
+
+.gap-badge-resolved {
+    color: oklch(0.52 0.16 148);
+    background-color: oklch(0.95 0.035 145);
+}
+
+.gap-created-card {
+    background-color: #f8fafc;
+    margin: 20px;
+    border-radius: 8px;
+    line-height: 2;
+    padding: 20px 30px;
+    font-size: 14px;
+}
+
 .action-board {
     display: flex;
     gap: 16px;
-}
-
-@media (max-width: 768px) {
-    .action-board {
-        flex-direction: column;
-    }
 }
 
 .action-column {
@@ -85,4 +139,10 @@
 .action-card-status:focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    .action-board {
+        flex-direction: column;
+    }
 }
