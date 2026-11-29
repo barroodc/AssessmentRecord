@@ -107,144 +107,151 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
     const completedActionItems = createdActionItems.filter((actionItem) => actionItem.status === "completed");
 
     return (
-        <section className="evidence-gap-landing-page">
-            <button type="button" onClick={() => setActiveGapsTab("gaps")}>Evidence Gaps</button>
-            <button type="button" onClick={() => setActiveGapsTab("actions")}>Action Items</button>
-            <h3>EVIDENCE GAPS</h3>
-            {createdGaps.length > 0 && activeGapsTab === "gaps" ? createdGaps.map(gapsMade => (
-                <article key={gapsMade.id} className="gap-created-card">
-                    <button type="button" className="hide-and-more-details-btn" onClick={() => expandedGapId === gapsMade.id ? setExpandedGapId(null) : setExpandedGapId(gapsMade.id)}>
-                        {expandedGapId === gapsMade.id ? "Hide" : "Details"}
-                    </button>
+        <>
+            <div className="evidence-gap-action-item-view-toggle-btns">
+                <button type="button" aria-pressed={activeGapsTab === "gaps"} className={`gaps-nav-btn ${activeGapsTab === "gaps" ? "active" : ""}`} onClick={() => setActiveGapsTab("gaps")}>Evidence Gaps</button>
+                <button type="button" aria-pressed={activeGapsTab === "actions"} className={`actions-nav-btn ${activeGapsTab === "actions" ? "active" : ""}`} onClick={() => setActiveGapsTab("actions")}>Action Items</button>
+            </div>
+            <section className="evidence-gap-landing-page">
+                <h3>{activeGapsTab === "gaps" ? "EVIDENCE GAPS" : "ACTION ITEMS"}</h3>
+                {createdGaps.length > 0 && activeGapsTab === "gaps" ? createdGaps.map(gapsMade => (
+                    <article key={gapsMade.id} className="gap-created-card">
+                        <button type="button" className="hide-and-more-details-btn" onClick={() => expandedGapId === gapsMade.id ? setExpandedGapId(null) : setExpandedGapId(gapsMade.id)}>
+                            {expandedGapId === gapsMade.id ? "Hide" : "Details"}
+                        </button>
 
-                    <div className="gap-id-and-status">
-                        <p>{gapsMade.reviewQuestionId}</p>
-                        {/*Will eventually add more badge options here*/}
-                        <div className="gap-badge-status">
-                            <span className={gapsMade.status === "open" ? "gap-badge-open" : "gap-badge-resolved"}>{gapsMade.status}</span>
+                        <div className="gap-id-and-status">
+                            <p>{gapsMade.reviewQuestionId}</p>
+                            {/*Will eventually add more badge options here*/}
+                            <div className="gap-badge-status">
+                                <span className={gapsMade.status === "open" ? "gap-badge-open" : "gap-badge-resolved"}>{gapsMade.status}</span>
+                            </div>
                         </div>
-                    </div>
-                    <h4>{gapsMade.title}</h4>
-                    <hr></hr>
-                    {expandedGapId === gapsMade.id && (
-                        <div>
-                            <h4>Description</h4>
-                            <p>{gapsMade.description}</p>
-                            <p>{gapsMade.requestedEvidence}</p>
-
+                        <h4>{gapsMade.title}</h4>
+                        <hr></hr>
+                        {expandedGapId === gapsMade.id && (
                             <div>
-                                <h4>Responses</h4>
-                                {gapsMade.responses.length === 0 && (
-                                    <p>No responses yet</p>
-                                )}
-                                {gapsMade.responses.length !== 0 && (
-                                   gapsMade.responses.map((response, index) => {
-                                       return <p key={index}>{response}</p>
-                                   })
-                                )}
+                                <h4>Description</h4>
+                                <p>{gapsMade.description}</p>
+                                <p>{gapsMade.requestedEvidence}</p>
+
+                                <div>
+                                    <h4>Responses</h4>
+                                    {gapsMade.responses.length === 0 && (
+                                        <p>No responses yet</p>
+                                    )}
+                                    {gapsMade.responses.length !== 0 && (
+                                        gapsMade.responses.map((response, index) => {
+                                            return <p key={index}>{response}</p>
+                                        })
+                                    )}
+                                </div>
+                                <div className="status-and-additional-action-btns">
+                                    <button type="button" className="add-response-btn" disabled={isReviewComplete} onClick={() => {
+                                        activeResponseGapId === gapsMade.id ? setActiveResponseGapId(null) : setActiveResponseGapId(gapsMade.id)
+                                        setResponseText("");
+                                    }
+                                    }>Add Response</button>
+                                    {
+                                        activeResponseGapId === gapsMade.id && isReviewComplete === false && (
+                                            <div>
+                                                <textarea id="active-response-text" value={responseText} onChange={(event) => setResponseText(event.target.value)}/>
+
+                                                <button type="button" onClick={() => handleSubmitResponse(gapsMade.id, responseText)}>
+                                                    Submit Response
+                                                </button>
+                                            </div>
+                                        )
+                                    }
+
+                                    <button type="button" className={gapsMade.status === "open" ? "resolve-gap-btn" : "reopen-gap-btn"} disabled={isReviewComplete} onClick={() => handleResolveGap(gapsMade.id, gapsMade.status === "open" ?
+                                        "resolved" : "open")}>{gapsMade.status === "open" ? "Resolve Gap" : "Reopen Gap"}</button>
+                                </div>
                             </div>
 
-                            <button type="button" disabled={isReviewComplete} onClick={() => {
-                                activeResponseGapId === gapsMade.id ? setActiveResponseGapId(null) : setActiveResponseGapId(gapsMade.id)
-                                setResponseText("");
-                            }
-                            }>Add Response</button>
-                            {
-                               activeResponseGapId === gapsMade.id && isReviewComplete === false && (
-                                    <div>
-                                        <textarea id="active-response-text" value={responseText} onChange={(event) => setResponseText(event.target.value)}/>
+                        )}
 
-                                        <button type="button" onClick={() => handleSubmitResponse(gapsMade.id, responseText)}>
-                                            Submit Response
-                                        </button>
-                                    </div>
-                                )
-                            }
+                    </article>
+                )): activeGapsTab === "actions" ?
+                    <div>
+                        {isReviewComplete === false && (
+                            <>
+                                <h4>Create Action Item</h4>
+                                <input id="action-item-title" readOnly={isReviewComplete} value={actionTitle} placeholder="Describe the action item" onChange={(event) => setActionTitle(event.target.value)}/>
+                                <textarea id="action-item-description" readOnly={isReviewComplete} value={actionDescription} onChange={(event) => setActionDescription(event.target.value)}/>
+                                <input id="action-item-assignee" readOnly={isReviewComplete} value={actionAssignee} placeholder="name of assignee" onChange={(event) => setActionAssignee(event.target.value)}/>
+                                <select value={actionPriority} disabled={isReviewComplete} onChange={(event) => setActionPriority(event.target.value)}>
+                                    <option value="low">low</option>
+                                    <option value="medium">medium</option>
+                                    <option value="high">high</option>
+                                </select>
+                                <select value={actionEvidenceGapId} disabled={isReviewComplete} onChange={(event) => setActionEvidenceGapId(event.target.value)}>
+                                    <option value="">No associated evidence gap</option>
+                                    {createdGaps.map((gaps) => (
+                                        <option value={gaps.id} key={gaps.id}>{gaps.title}</option>
+                                    ))}
+                                </select>
+                                <button type="button" disabled={isReviewComplete} onClick={() => handleCreateActionItem()}>Create Action Item</button>
+                            </>)}
 
-                                <button type="button" disabled={isReviewComplete} onClick={() => handleResolveGap(gapsMade.id, gapsMade.status === "open" ?
-                                    "resolved" : "open")}>{gapsMade.status === "open" ? "Resolve Gap" : "Reopen Gap"}</button>
+                        <div className="action-board">
+                            <section className="action-column">
+                                <h4>Open</h4>
+                                {openActionItems.length}
+                                {openActionItems.length !== 0 ? openActionItems.map((actionItems) => (
+                                    <article key={actionItems.id}>
+                                        <p className="action-card-title">{actionItems.title}</p>
+                                        <p className="action-card-assignee">{actionItems.assignee}</p>
+                                        <p className={`action-card-priority priority-${actionItems.priorityLevel}`}>{actionItems.priorityLevel}</p>
+                                        <select className="action-card-status" disabled={isReviewComplete} value={actionItems.status} onChange={(event) => handleUpdateActionStatus(actionItems.id, event.target.value)}>
+                                            <option value="open">Open</option>
+                                            <option value="in_progress">In progress</option>
+                                            <option value="completed">Completed</option>
+                                        </select>
+                                    </article>
+                                )) : "No open action items"}
+                            </section>
+
+                            <section className="action-column">
+                                <h4>In Progress</h4>
+                                {inProgressActionItems.length}
+                                {inProgressActionItems.length !== 0 ? inProgressActionItems.map((actionItems) => (
+                                    <article key={actionItems.id}>
+                                        <p className="action-card-title">{actionItems.title}</p>
+                                        <p className="action-card-assignee">{actionItems.assignee}</p>
+                                        <p className={`action-card-priority priority-${actionItems.priorityLevel}`}>{actionItems.priorityLevel}</p>
+                                        <select className="action-card-status" disabled={isReviewComplete} value={actionItems.status} onChange={(event) => handleUpdateActionStatus(actionItems.id, event.target.value)}>
+                                            <option value="open">Open</option>
+                                            <option value="in_progress">In progress</option>
+                                            <option value="completed">Completed</option>
+                                        </select>
+                                    </article>
+                                )) : "No action items in progress"}
+                            </section>
+
+                            <section className="action-column">
+                                <h4>Completed</h4>
+                                {completedActionItems.length}
+                                {completedActionItems.length !== 0 ? completedActionItems.map((actionItems) => (
+                                    <article key={actionItems.id}>
+                                        <p className="action-card-title">{actionItems.title}</p>
+                                        <p className="action-card-assignee">{actionItems.assignee}</p>
+                                        <p className={`action-card-priority priority-${actionItems.priorityLevel}`}>{actionItems.priorityLevel}</p>
+                                        <select className="action-card-status" disabled={isReviewComplete} value={actionItems.status} onChange={(event) => handleUpdateActionStatus(actionItems.id, event.target.value)}>
+                                            <option value="open">Open</option>
+                                            <option value="in_progress">In progress</option>
+                                            <option value="completed">Completed</option>
+                                        </select>
+                                    </article>
+                                )) : "No completed action items"}
+                            </section>
+
                         </div>
-                    )}
 
-                </article>
-            )): activeGapsTab === "actions" ?
-                <div>
-                    {isReviewComplete === false && (
-                    <>
-                        <h4>Create Action Item</h4>
-                        <input id="action-item-title" readOnly={isReviewComplete} value={actionTitle} placeholder="Describe the action item" onChange={(event) => setActionTitle(event.target.value)}/>
-                        <textarea id="action-item-description" readOnly={isReviewComplete} value={actionDescription} onChange={(event) => setActionDescription(event.target.value)}/>
-                        <input id="action-item-assignee" readOnly={isReviewComplete} value={actionAssignee} placeholder="name of assignee" onChange={(event) => setActionAssignee(event.target.value)}/>
-                        <select value={actionPriority} disabled={isReviewComplete} onChange={(event) => setActionPriority(event.target.value)}>
-                            <option value="low">low</option>
-                            <option value="medium">medium</option>
-                            <option value="high">high</option>
-                        </select>
-                        <select value={actionEvidenceGapId} disabled={isReviewComplete} onChange={(event) => setActionEvidenceGapId(event.target.value)}>
-                            <option value="">No associated evidence gap</option>
-                            {createdGaps.map((gaps) => (
-                                <option value={gaps.id} key={gaps.id}>{gaps.title}</option>
-                            ))}
-                        </select>
-                        <button type="button" disabled={isReviewComplete} onClick={() => handleCreateActionItem()}>Create Action Item</button>
-                    </>)}
+                    </div> : <p>No evidence gaps have been created yet.</p>}
 
-                    <div className="action-board">
-                        <section className="action-column">
-                            <h4>Open</h4>
-                            {openActionItems.length}
-                            {openActionItems.length !== 0 ? openActionItems.map((actionItems) => (
-                                <article key={actionItems.id}>
-                                    <p className="action-card-title">{actionItems.title}</p>
-                                    <p className="action-card-assignee">{actionItems.assignee}</p>
-                                    <p className={`action-card-priority priority-${actionItems.priorityLevel}`}>{actionItems.priorityLevel}</p>
-                                    <select className="action-card-status" disabled={isReviewComplete} value={actionItems.status} onChange={(event) => handleUpdateActionStatus(actionItems.id, event.target.value)}>
-                                        <option value="open">Open</option>
-                                        <option value="in_progress">In progress</option>
-                                        <option value="completed">Completed</option>
-                                    </select>
-                                </article>
-                            )) : "No open action items"}
-                        </section>
+            </section>
+        </>
 
-                        <section className="action-column">
-                            <h4>In Progress</h4>
-                            {inProgressActionItems.length}
-                            {inProgressActionItems.length !== 0 ? inProgressActionItems.map((actionItems) => (
-                                <article key={actionItems.id}>
-                                    <p className="action-card-title">{actionItems.title}</p>
-                                    <p className="action-card-assignee">{actionItems.assignee}</p>
-                                    <p className={`action-card-priority priority-${actionItems.priorityLevel}`}>{actionItems.priorityLevel}</p>
-                                    <select className="action-card-status" disabled={isReviewComplete} value={actionItems.status} onChange={(event) => handleUpdateActionStatus(actionItems.id, event.target.value)}>
-                                        <option value="open">Open</option>
-                                        <option value="in_progress">In progress</option>
-                                        <option value="completed">Completed</option>
-                                    </select>
-                                </article>
-                            )) : "No action items in progress"}
-                        </section>
-
-                        <section className="action-column">
-                            <h4>Completed</h4>
-                            {completedActionItems.length}
-                            {completedActionItems.length !== 0 ? completedActionItems.map((actionItems) => (
-                                <article key={actionItems.id}>
-                                    <p className="action-card-title">{actionItems.title}</p>
-                                    <p className="action-card-assignee">{actionItems.assignee}</p>
-                                    <p className={`action-card-priority priority-${actionItems.priorityLevel}`}>{actionItems.priorityLevel}</p>
-                                    <select className="action-card-status" disabled={isReviewComplete} value={actionItems.status} onChange={(event) => handleUpdateActionStatus(actionItems.id, event.target.value)}>
-                                        <option value="open">Open</option>
-                                        <option value="in_progress">In progress</option>
-                                        <option value="completed">Completed</option>
-                                    </select>
-                                </article>
-                            )) : "No completed action items"}
-                        </section>
-
-                    </div>
-
-                </div> : <p>No evidence gaps have been created yet.</p>}
-
-        </section>
     )
 }

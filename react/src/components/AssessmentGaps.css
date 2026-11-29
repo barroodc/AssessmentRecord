@@ -25,6 +25,99 @@
     line-height: 1;
 }
 
+.evidence-gap-action-item-view-toggle-btns {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    background-color: rgb(242, 245, 246);
+    border: 1px solid #e2e8ec;
+    border-radius: 14px;
+    padding: 4px;
+}
+
+.evidence-gap-action-item-view-toggle-btns:before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    background-color: #ffffff;
+    border: 1px solid #e2e8ec;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    z-index: 1;
+}
+
+.evidence-gap-action-item-view-toggle-btns:has(.actions-nav-btn.active)::before {
+    transform: translateX(100%);
+}
+
+.gaps-nav-btn, .actions-nav-btn {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 8px 16px;
+    font-weight: 600;
+    color: #54636d;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.gaps-nav-btn.active,
+.actions-nav-btn.active {
+    color: #13222a;
+}
+
+
+.add-response-btn, .resolve-gap-btn, .reopen-gap-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.status-and-additional-action-btns {
+    display: flex;
+    gap: 8px;
+}
+
+.add-response-btn {
+    color: #FFFFFF;
+    background-color: #247c79;
+}
+
+.resolve-gap-btn {
+    color: oklch(0.54 0.12 155);
+    background-color: oklch(1 0 0);
+}
+
+.resolve-gap-btn:hover {
+   background-color: oklch(0.945 0.05 163.2);
+}
+
+.reopen-gap-btn {
+    color: oklch(0.54 0.14 24);
+    background-color: oklch(1 0 0);
+}
+
+.reopen-gap-btn:hover {
+    background-color: oklch(0.945 0.05 22);
+}
+
 .gap-badge-open,
 .gap-badge-resolved {
     display: inline-flex;
