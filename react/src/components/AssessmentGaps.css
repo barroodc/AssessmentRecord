@@ -95,6 +95,12 @@
     gap: 8px;
 }
 
+.response-error {
+    color: #b91c1c;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
 .add-response-btn {
     color: #FFFFFF;
     background-color: #247c79;

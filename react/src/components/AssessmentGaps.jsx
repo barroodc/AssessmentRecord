@@ -11,6 +11,9 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
     const [actionAssignee, setActionAssignee] = useState("");
     const [actionPriority, setActionPriority] = useState("medium");
     const [actionEvidenceGapId, setActionEvidenceGapId] = useState("");
+    const [trackResponseError, setTrackResponseError] = useState("");
+
+
 
     function handleResolveGap(gapId, gapStatus) {
         if (isReviewComplete) {
@@ -37,7 +40,7 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
         }
 
         if (gapResponse.trim() === "") {
-            alert("please create a response before submitting")
+            setTrackResponseError("Please create a response before submitting");
             return
         }
             setCreatedGaps(previousGaps => {
@@ -52,6 +55,7 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
                 })
             });
         setResponseText("")
+        setTrackResponseError("");
         setActiveResponseGapId(null);
         }
 
@@ -62,7 +66,7 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
         }
 
         if (actionTitle.trim() === "" || actionDescription.trim() === "" || actionAssignee.trim() === "") {
-            alert("please be sure to fill out all fields");
+            alert("Please be sure to fill out all fields");
             return;
         }
 
@@ -150,12 +154,19 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
                                     <button type="button" className="add-response-btn" disabled={isReviewComplete} onClick={() => {
                                         activeResponseGapId === gapsMade.id ? setActiveResponseGapId(null) : setActiveResponseGapId(gapsMade.id)
                                         setResponseText("");
+                                        setTrackResponseError("");
                                     }
                                     }>Add Response</button>
                                     {
                                         activeResponseGapId === gapsMade.id && isReviewComplete === false && (
                                             <div>
                                                 <textarea id="active-response-text" value={responseText} onChange={(event) => setResponseText(event.target.value)}/>
+
+                                                {trackResponseError && (
+                                                    <p className="response-error" role="alert">
+                                                        {trackResponseError}
+                                                    </p>
+                                                )}
 
                                                 <button type="button" onClick={() => handleSubmitResponse(gapsMade.id, responseText)}>
                                                     Submit Response
