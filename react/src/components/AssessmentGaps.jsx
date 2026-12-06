@@ -137,17 +137,19 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
                             <div>
                                 <h4>Description</h4>
                                 <p>{gapsMade.description}</p>
+                                <h4>Requested Evidence</h4>
                                 <p>{gapsMade.requestedEvidence}</p>
 
                                 <div>
-                                    <h4>Responses</h4>
-                                    {gapsMade.responses.length === 0 && (
-                                        <p>No responses yet</p>
-                                    )}
-                                    {gapsMade.responses.length !== 0 && (
-                                        gapsMade.responses.map((response, index) => {
-                                            return <p key={index}>{response}</p>
-                                        })
+                                    {gapsMade.responses.length > 0 && (
+                                        <>
+                                            <h4>Responses</h4>
+                                            <div className="response-section">
+                                                {gapsMade.responses.map((response, index) => {
+                                                    return <p key={index}>{response}</p>;
+                                                })}
+                                            </div>
+                                        </>
                                     )}
                                 </div>
                                 <div className="status-and-additional-action-btns">
@@ -159,7 +161,7 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
                                     }>Add Response</button>
                                     {
                                         activeResponseGapId === gapsMade.id && isReviewComplete === false && (
-                                            <div>
+                                            <div className="response-form-box">
                                                 <textarea id="active-response-text" value={responseText} onChange={(event) => setResponseText(event.target.value)}/>
 
                                                 {trackResponseError && (
@@ -168,7 +170,7 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
                                                     </p>
                                                 )}
 
-                                                <button type="button" onClick={() => handleSubmitResponse(gapsMade.id, responseText)}>
+                                                <button className="submit-response-btn" type="button" onClick={() => handleSubmitResponse(gapsMade.id, responseText)}>
                                                     Submit Response
                                                 </button>
                                             </div>
