@@ -153,33 +153,49 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
                                     )}
                                 </div>
                                 <div className="status-and-additional-action-btns">
-                                    <button type="button" className="add-response-btn" disabled={isReviewComplete} onClick={() => {
-                                        activeResponseGapId === gapsMade.id ? setActiveResponseGapId(null) : setActiveResponseGapId(gapsMade.id)
-                                        setResponseText("");
-                                        setTrackResponseError("");
-                                    }
-                                    }>Add Response</button>
                                     {
-                                        activeResponseGapId === gapsMade.id && isReviewComplete === false && (
-                                            <div className="response-form-box">
-                                                <textarea id="active-response-text" value={responseText} onChange={(event) => setResponseText(event.target.value)}/>
-
-                                                {trackResponseError && (
-                                                    <p className="response-error" role="alert">
-                                                        {trackResponseError}
-                                                    </p>
-                                                )}
-
-                                                <button className="submit-response-btn" type="button" onClick={() => handleSubmitResponse(gapsMade.id, responseText)}>
-                                                    Submit Response
-                                                </button>
-                                            </div>
+                                        activeResponseGapId !== gapsMade.id && (
+                                            <button type="button" className="add-response-btn" disabled={isReviewComplete} onClick={() => {
+                                                setActiveResponseGapId(gapsMade.id)
+                                                setResponseText("");
+                                                setTrackResponseError("");
+                                            }
+                                            }>Add Response</button>
                                         )
                                     }
+
+
+
 
                                     <button type="button" className={gapsMade.status === "open" ? "resolve-gap-btn" : "reopen-gap-btn"} disabled={isReviewComplete} onClick={() => handleResolveGap(gapsMade.id, gapsMade.status === "open" ?
                                         "resolved" : "open")}>{gapsMade.status === "open" ? "Resolve Gap" : "Reopen Gap"}</button>
                                 </div>
+                                {
+                                    activeResponseGapId === gapsMade.id && isReviewComplete === false && (
+
+                                        <div className="response-form-box">
+                                            <label className="add-response-title" htmlFor="active-response-text">Add Response</label>
+                                            <textarea id="active-response-text" value={responseText} placeholder="Enter your response..." onChange={(event) => setResponseText(event.target.value)}/>
+
+                                            {trackResponseError && (
+                                                <p className="response-error" role="alert">
+                                                    {trackResponseError}
+                                                </p>
+                                            )}
+                                            <div>
+                                                <button className="cancel-response-btn" type="button" onClick={() =>  {
+                                                    setActiveResponseGapId(null)
+                                                    setResponseText("");
+                                                    setTrackResponseError("");
+                                                }}>Cancel</button>
+                                                <button className="submit-response-btn" type="button" onClick={() => handleSubmitResponse(gapsMade.id, responseText)}>
+                                                    Submit Response
+                                                </button>
+                                            </div>
+
+                                        </div>
+                                    )
+                                }
                             </div>
 
                         )}
