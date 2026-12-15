@@ -12,7 +12,7 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
     const [actionPriority, setActionPriority] = useState("medium");
     const [actionEvidenceGapId, setActionEvidenceGapId] = useState("");
     const [trackResponseError, setTrackResponseError] = useState("");
-
+    const [actionItemMissingFieldsErrorMessage, setActionItemMissingFieldsErrorMessage] = useState("");
 
 
     function handleResolveGap(gapId, gapStatus) {
@@ -66,7 +66,7 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
         }
 
         if (actionTitle.trim() === "" || actionDescription.trim() === "" || actionAssignee.trim() === "") {
-            alert("Please be sure to fill out all fields");
+            setActionItemMissingFieldsErrorMessage("Please be sure to fill out all fields");
             return;
         }
 
@@ -90,6 +90,7 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
         setActionAssignee("");
         setActionPriority("medium");
         setActionEvidenceGapId("");
+        setActionItemMissingFieldsErrorMessage("");
     }
 
     function handleUpdateActionStatus(actionId, newStatus) {
@@ -191,6 +192,7 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
                                                 <button className="submit-response-btn" type="button" onClick={() => handleSubmitResponse(gapsMade.id, responseText)}>
                                                     Submit Response
                                                 </button>
+
                                             </div>
 
                                         </div>
@@ -220,7 +222,13 @@ export default function AssessmentGaps({createdGaps, setCreatedGaps, createdActi
                                         <option value={gaps.id} key={gaps.id}>{gaps.title}</option>
                                     ))}
                                 </select>
+                                {actionItemMissingFieldsErrorMessage && (
+                                    <p className="response-error" role="alert">
+                                        {actionItemMissingFieldsErrorMessage}
+                                    </p>
+                                )}
                                 <button type="button" disabled={isReviewComplete} onClick={() => handleCreateActionItem()}>Create Action Item</button>
+
                             </>)}
 
                         <div className="action-board">
